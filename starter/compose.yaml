@@ -25,9 +25,6 @@ x-service-env: &service-env
 x-service: &service
   build: .
   restart: unless-stopped
-  deploy:
-    resources:
-      limits: { cpus: "0.5", memory: 512M }
   depends_on:
     migrate:
       condition: service_completed_successfully
@@ -56,6 +53,9 @@ services:
 
   commandes:
     <<: *service
+    deploy:
+      resources:
+        limits: { cpus: "0.75", memory: 512M }
     command: ["node", "--inspect=0.0.0.0:9229", "services/commandes/main.ts"]
     environment: { <<: *service-env, OTEL_SERVICE_NAME: commandes }
     ports:
@@ -63,6 +63,9 @@ services:
 
   paiement:
     <<: *service
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 512M }
     command: ["node", "--inspect=0.0.0.0:9229", "services/paiement/main.ts"]
     environment: { <<: *service-env, OTEL_SERVICE_NAME: paiement }
     ports:
@@ -70,6 +73,9 @@ services:
 
   dispatch:
     <<: *service
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 512M }
     command: ["node", "--inspect=0.0.0.0:9229", "services/dispatch/main.ts"]
     environment: { <<: *service-env, OTEL_SERVICE_NAME: dispatch }
     ports:
@@ -77,6 +83,9 @@ services:
 
   suivi:
     <<: *service
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 512M }
     command: ["node", "--inspect=0.0.0.0:9229", "services/suivi/main.ts"]
     environment: { <<: *service-env, OTEL_SERVICE_NAME: suivi }
     ports:
@@ -100,7 +109,7 @@ services:
       quinze.infra: postgres
     deploy:
       resources:
-        limits: { cpus: "1", memory: 1G }
+        limits: { cpus: "0.5", memory: 1G }
     environment:
       POSTGRES_USER: quinze
       POSTGRES_PASSWORD: quinze
@@ -127,7 +136,7 @@ services:
       quinze.infra: rabbitmq
     deploy:
       resources:
-        limits: { cpus: "0.5", memory: 512M }
+        limits: { cpus: "0.75", memory: 512M }
     environment:
       RABBITMQ_DEFAULT_USER: quinze
       RABBITMQ_DEFAULT_PASS: quinze
