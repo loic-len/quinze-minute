@@ -1,4 +1,4 @@
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
 
 export const config = {
   port: Number(process.env.PORT ?? 9000),

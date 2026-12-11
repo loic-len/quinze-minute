@@ -11,6 +11,8 @@ Demi-finale France–Espagne, coup de sifflet de la mi-temps : pendant 15 minute
 | [SUJET.md](SUJET.md) | le sujet complet : pitch, règles, paliers, rendu, notation | — |
 | [TP-S1.md](TP-S1.md) | le TP de la séance 1 et le palier 1 | — |
 | [MEMO-S1.md](MEMO-S1.md) | le mémo de la séance 1 : les notions, les commandes, les liens | — |
+| [TP-S2.md](TP-S2.md) | le TP de la séance 2 et le palier 2 | — |
+| [MEMO-S2.md](MEMO-S2.md) | le mémo de la séance 2 : logs, métriques, traces, SLO | — |
 | [starter/](starter/README.md) | le back-end de départ : 4 services Node, Postgres, Redis, RabbitMQ | **oui, tout** |
 | [contrat/](contrat/README.md) | les URL et les formats échangés entre votre système et le harnais | **non** |
 | [harnais/](harnais/README.md) | l'arbitre : il joue les clients et les partenaires, vérifie les règles et calcule le score | **non** |
@@ -31,7 +33,7 @@ docker compose run --rm harness node src/smoke.ts
 
 Le test de fumée doit finir sur `SMOKE OK`. Ouvrez ensuite la page live du harnais sur http://localhost:9000 et Grafana sur http://localhost:3001. Toutes les adresses sont dans [starter/README.md](starter/README.md).
 
-Puis lisez [TP-S1.md](TP-S1.md).
+Puis lisez le TP de la dernière séance ([TP-S2.md](TP-S2.md) en ce moment).
 
 ## En groupe
 

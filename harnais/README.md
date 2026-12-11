@@ -14,7 +14,7 @@ docker compose exec harness node src/run.ts palier-1
 
 Ou depuis la page live : http://localhost:9000 (choisir le palier, puis « Lancer »).
 
-Un passage dure environ 6 minutes, période de grâce comprise. Le rapport signé est écrit dans `rapports/`, à côté du `compose.yaml`.
+Au palier 2, le restaurant lent est **tiré au hasard à chaque passage** (depuis la version 1.1.0) : la désignation d'un passage précédent ne vaut rien pour le suivant. Un passage dure environ 6 minutes, période de grâce comprise. Le rapport signé est écrit dans `rapports/`, à côté du `compose.yaml`.
 
 Test de fumée (8 commandes, sans panne) :
 

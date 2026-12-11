@@ -77,7 +77,8 @@ export function buildReport(
       name: 'Restaurant lent désigné',
       ok: designated !== undefined && designated === context.slowRestaurantId,
       value: designated ?? 'aucun',
-      threshold: 'le bon restaurant',
+      // Le restaurant change à chaque passage : le donner après coup aide à vérifier sa méthode sans rien révéler
+      threshold: context.slowRestaurantId ? `le bon restaurant (ce passage : ${context.slowRestaurantId})` : 'le bon restaurant',
     });
   }
 

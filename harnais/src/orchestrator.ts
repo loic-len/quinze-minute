@@ -1,5 +1,6 @@
 // Orchestrateur d'un passage : monde, k6, chronologie du chaos, période de grâce, vérification, rapport.
 import { spawn } from 'node:child_process';
+import { randomInt } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -129,7 +130,10 @@ async function execute(scenario: Scenario) {
     resetChaos();
     const world = generateWorld(scenario.world.seed, scenario.world.restaurants, scenario.world.couriers);
     const fingerprint = worldFingerprint(world);
-    const slowRestaurantId = world.restaurants[scenario.world.seed % world.restaurants.length]!.restaurantId;
+    // Tiré à chaque passage (v1.1.0) : dérivé de la graine, il était le même pour tous les groupes et se lisait
+    // dans ce fichier. Les commandes sont réparties uniformément entre les restaurants (k6/match.js) : le tirage
+    // ne change pas la difficulté. Le monde, lui, reste fixe (même graine pour tous).
+    const slowRestaurantId = world.restaurants[randomInt(world.restaurants.length)]!.restaurantId;
     const docker = await dockerAvailable();
     if (!docker) log('socket Docker indisponible : les redémarrages et arrêts ne seront pas joués');
     const resources = docker ? await stackResources() : undefined;
