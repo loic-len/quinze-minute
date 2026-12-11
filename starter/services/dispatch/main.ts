@@ -12,10 +12,10 @@ import { travelSeconds, travelSecondsVia } from './eta.ts';
 const RETRY_EVERY_MS = 1000;
 const ETA_REFRESH_EVERY_MS = 5000;
 
-const worker = new URL('./eta-worker.ts', import.meta.url)
+const worker = new URL('./eta-worker.ts', import.meta.url);
 const etaPool = new Piscina({
   filename: worker.href,
-  maxThread: 2,
+  maxThreads: 2,
 });
 
 
@@ -87,6 +87,12 @@ async function sendToKitchen(order: OrderSnapshot) {
 // Livreurs
 // ---------------------------------------------------------------------------
 
+function approxDistanceSq(a: Location, b: Location): number {
+  const dLat = a.lat - b.lat;
+  const dLng = (a.lng - b.lng) * 0.66; // cos(48.85°) ≈ 0.66 à Paris
+  return dLat * dLat + dLng * dLng;
+}
+
 async function assignCourier(order: OrderSnapshot) {
   const { rows: couriers } = await pool.query<{ id: string; lat: number; lng: number }>(
     'SELECT id, lat, lng FROM couriers WHERE available',
@@ -99,14 +105,30 @@ async function assignCourier(order: OrderSnapshot) {
   if (!restaurant) return;
   const restaurantLocation = { lat: restaurant.lat, lng: restaurant.lng };
 
-  const positions = await Promise.all(couriers.map((c) => courierPosition(c)));
+  const allCandidates = await Promise.all(
+    couriers.map(async (c) => ({
+      courierId: c.id,
+      location: await courierPosition(c),
+    })),
+  );
 
-  // Le livreur qui livrera le plus tôt : rejoindre le restaurant puis le client.
-  let best: { courierId: string; etaSeconds: number } | undefined;
-  const coursiersETA = await etaPool.run({positions, restaurantLocation, order.deliveryLocation });
-  coursiersETA.forEach((courierId, time) => {
-    if (!best || time < best.etaSeconds) best = { courierId, etaSeconds: time };
+  // Garder uniquement les 15 plus proches du restaurant à vol d'oiseau avant A*
+  const candidates = allCandidates
+    .sort((a, b) => approxDistanceSq(a.location, restaurantLocation) - approxDistanceSq(b.location, restaurantLocation))
+    .slice(0, 15);
+
+  const coursiersETA: { courierId: string; etaSeconds: number }[] = await etaPool.run({
+    candidates,
+    restaurant: restaurantLocation,
+    delivery: order.deliveryLocation,
   });
+
+  let best: { courierId: string; etaSeconds: number } | undefined;
+  for (const item of coursiersETA) {
+    if (!best || item.etaSeconds < best.etaSeconds) {
+      best = item;
+    }
+  }
   const chosen = best!;
 
   await pool.query('UPDATE couriers SET available = false WHERE id = $1', [chosen.courierId]);
