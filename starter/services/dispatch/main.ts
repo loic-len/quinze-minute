@@ -1,5 +1,6 @@
 // Service « dispatch » : envoi en cuisine, assignation des livreurs, estimation des délais.
 import Fastify from 'fastify';
+import Piscina from 'piscina';
 import { config } from '../../lib/config.ts';
 import { pool } from '../../lib/db.ts';
 import { COURIER_POSITIONS_KEY, redis } from '../../lib/redis.ts';
@@ -10,6 +11,13 @@ import { travelSeconds, travelSecondsVia } from './eta.ts';
 
 const RETRY_EVERY_MS = 1000;
 const ETA_REFRESH_EVERY_MS = 5000;
+
+const worker = new URL('./eta-worker.ts', import.meta.url)
+const etaPool = new Piscina({
+  filename: worker.href,
+  maxThread: 2,
+});
+
 
 /** Commandes en attente d'une place en cuisine ou d'un livreur, réessayées périodiquement. */
 const waiting: { step: 'kitchen' | 'courier'; order: OrderSnapshot }[] = [];
@@ -95,9 +103,9 @@ async function assignCourier(order: OrderSnapshot) {
 
   // Le livreur qui livrera le plus tôt : rejoindre le restaurant puis le client.
   let best: { courierId: string; etaSeconds: number } | undefined;
-  couriers.forEach((courier, i) => {
-    const etaSeconds = travelSecondsVia(positions[i]!, restaurantLocation, order.deliveryLocation);
-    if (!best || etaSeconds < best.etaSeconds) best = { courierId: courier.id, etaSeconds };
+  const coursiersETA = await etaPool.run({positions, restaurantLocation, order.deliveryLocation });
+  coursiersETA.forEach((courierId, time) => {
+    if (!best || time < best.etaSeconds) best = { courierId, etaSeconds: time };
   });
   const chosen = best!;
 
